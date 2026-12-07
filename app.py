@@ -325,6 +325,8 @@ API_KEY = st.secrets.get("GEMINI_API_KEY", os.getenv("GEMINI_API_KEY", getattr(e
 genai.configure(api_key=API_KEY)
 model = genai.GenerativeModel("gemini-2.5-flash")
 
+RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=drive_link"
+
 if "chat_open" not in st.session_state:
     st.session_state.chat_open = False
 if "messages" not in st.session_state:
@@ -364,7 +366,7 @@ if not st.session_state.chat_open:
         if st.button("💬 Ask Hulk AI Anything (Get Instant Answers) ➔", key="hulk_hero_chat_btn", use_container_width=True):
             open_chat()
     with col_hulk_btn2:
-        st.link_button("📄 Check out the resume ➔", "https://drive.google.com/file/d/1WKLjid4-Q7w13k7IvEyYsQiXEmEqbrXD/view?usp=sharing", use_container_width=True)
+        st.link_button("📄 Check out the resume ➔", RESUME_PDF_URL, use_container_width=True)
 
     st.markdown("<div style='margin-top: 35px;'></div>", unsafe_allow_html=True)
 
@@ -761,7 +763,7 @@ else:
         </div>
         """, unsafe_allow_html=True)
         
-        st.link_button("📄 Open Resume PDF ➔", "https://drive.google.com/file/d/1WKLjid4-Q7w13k7IvEyYsQiXEmEqbrXD/view?usp=sharing", use_container_width=True)
+        st.link_button("📄 Open Resume PDF ➔", RESUME_PDF_URL, use_container_width=True)
 
     with chat_col:
         st.markdown('<div id="chat-anchor"></div>', unsafe_allow_html=True)

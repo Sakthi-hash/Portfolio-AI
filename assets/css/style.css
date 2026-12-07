@@ -899,7 +899,7 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     font-size: 1.5rem;
     font-weight: 800;
     color: #f8fafc;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -966,7 +966,7 @@ div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:h
     font-weight: 700;
     color: #475569;
     letter-spacing: 0.05em;
-    margin: 1.8rem 0 0.6rem 0;
+    margin: 1.1rem 0 0.45rem 0;
     text-transform: uppercase;
 }
 .sidebar-history-item {
@@ -984,8 +984,8 @@ div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:h
     background: rgba(17, 24, 39, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 16px;
-    padding: 1.25rem;
-    margin-bottom: 1rem;
+    padding: 0.95rem 1.1rem;
+    margin-bottom: 0.75rem;
 }
 .sidebar-profile-box h4 {
     font-family: 'Outfit', sans-serif;
@@ -1052,29 +1052,54 @@ div[data-testid="column"]:nth-of-type(2) div.stButton > button:hover {
 }
 
 
-/* Bright chat bubble font color overrides to prevent dimming and make text bold/clear */
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] p,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] li,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] span,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] blockquote,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] td,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] th,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] p,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] li,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] span,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] td,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] th {
-    color: #ffffff !important; /* Full bright white */
-    font-weight: 500 !important; /* Medium weight for extra clarity on dark backgrounds */
+/* Bright chat bubble font color overrides so no paragraph, list, heading, or table cell is ever dim */
+div[data-testid="stChatMessage"],
+div[data-testid="stChatMessage"] [data-testid="stChatMessageContent"],
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] span,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] blockquote,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] td,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] th,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h1,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h2,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h3,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h4,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] div {
+    color: #f8fafc !important;
+    opacity: 1 !important;
 }
 
-/* Ensure bold text stands out even more */
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] strong,
-div[data-testid="stChatMessage"] div[data-testid="stChatMessageContent"] b,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] strong,
-div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] b {
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] td {
+    font-weight: 450 !important;
+    line-height: 1.7 !important;
+}
+
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h1,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h2,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h3,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] h4,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] th,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] strong,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] b {
     color: #ffffff !important;
-    font-weight: 700 !important; /* Extra bold */
+    font-weight: 700 !important;
+}
+
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    margin: 0.75rem 0 !important;
+}
+
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] th,
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] td {
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 0.55rem 0.75rem !important;
+    background: rgba(15, 23, 42, 0.45) !important;
 }
 
 /* Fixed bottom chat input overlay so responses scroll behind it while typing */
@@ -1100,10 +1125,11 @@ div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] b {
     /* Keep left sidebar anchored while reading/scrolling chat responses */
     div[data-testid="stHorizontalBlock"]:has(.sidebar-logo) > div:first-child {
         position: sticky !important;
-        top: 1.25rem !important;
+        top: 1rem !important;
         align-self: flex-start !important;
-        max-height: calc(100vh - 2.5rem) !important;
+        max-height: calc(100vh - 1.5rem) !important;
         overflow-y: auto !important;
+        padding-bottom: 1rem !important;
     }
 }
 

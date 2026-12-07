@@ -405,7 +405,7 @@ API_KEY = st.secrets.get("GEMINI_API_KEY", os.getenv("GEMINI_API_KEY", getattr(e
 genai.configure(api_key=API_KEY)
 model = genai.GenerativeModel("gemini-2.5-flash")
 
-RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=drive_link"
+RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=sharing"
 
 
 _ECHO_LOGO_SVG = (

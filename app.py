@@ -327,6 +327,21 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 
 RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=drive_link"
 
+
+def echo_logo_svg(size=20):
+    """Render the Echo AI acoustic waveform SVG mark."""
+    return (
+        f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true">'
+        f'<line x1="4" y1="10" x2="4" y2="14"/>'
+        f'<line x1="8" y1="6" x2="8" y2="18"/>'
+        f'<line x1="12" y1="3" x2="12" y2="21"/>'
+        f'<line x1="16" y1="6" x2="16" y2="18"/>'
+        f'<line x1="20" y1="10" x2="20" y2="14"/>'
+        f'</svg>'
+    )
+
 if "chat_open" not in st.session_state:
     st.session_state.chat_open = False
 if "messages" not in st.session_state:
@@ -346,7 +361,7 @@ if not st.session_state.chat_open:
     st.markdown(f"""
     <div class="echo-hero-section">
         <div class="echo-hero-content">
-            <div class="echo-hero-badge">🤖 Interactive Recruiter Assistant</div>
+            <div class="echo-hero-badge">{echo_logo_svg(15)} Interactive Recruiter Assistant</div>
             <h1 class="echo-hero-title">Meet <span>Echo AI</span></h1>
             <p class="echo-hero-pitch">
                 Echo AI is my powerhouse recruiter assistant. It has been custom-fed with my complete professional data:
@@ -733,7 +748,7 @@ else:
 
         st.markdown("""
         <div class="sidebar-logo">
-            <span class="sidebar-logo-icon">✊</span> Echo AI
+            <span class="sidebar-logo-icon">{echo_logo_svg(20)}</span> Echo AI
         </div>
         """, unsafe_allow_html=True)
         
@@ -795,7 +810,7 @@ else:
         if len(st.session_state.messages) == 0:
             st.markdown(f"""
             <div class="chat-empty-state">
-                <div class="chat-empty-icon">✊</div>
+                <div class="chat-empty-icon">{echo_logo_svg(32)}</div>
                 <h1 class="chat-empty-title">What can I help you with?</h1>
                 <p class="chat-empty-subtitle">Powered by Gemini 2.5 — custom-fed with Sakthikrishna's ECE &amp; Embedded records.</p>
             </div>

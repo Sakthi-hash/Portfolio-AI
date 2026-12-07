@@ -850,6 +850,18 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     box-shadow: 0 0 45px rgba(34, 211, 238, 0.7);
     border-color: #22d3ee;
 }
+.echo-hero-emblem {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(99, 102, 241, 0.3));
+    border: 3px solid rgba(34, 211, 238, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 32px rgba(6, 182, 212, 0.35), inset 0 0 24px rgba(99, 102, 241, 0.25);
+    animation: echo-pulse-animation 3s infinite ease-in-out;
+}
 @keyframes echo-pulse-animation {
     0% {
         box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
@@ -895,8 +907,9 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
 .sidebar-logo-icon {
     background: linear-gradient(135deg, #06b6d4, #6366f1) !important;
     color: white;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -926,7 +939,8 @@ div[data-testid="column"]:nth-of-type(1) div.stButton > button:hover {
     box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4) !important;
 }
 
-div[data-testid="column"]:nth-of-type(1) div.stLinkButton > a {
+div[data-testid="column"]:nth-of-type(1) div[data-testid="stLinkButton"] > a,
+div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a {
     background: transparent !important;
     color: #94a3b8 !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -939,7 +953,8 @@ div[data-testid="column"]:nth-of-type(1) div.stLinkButton > a {
     transition: all 0.25s ease !important;
     font-weight: 600 !important;
 }
-div[data-testid="column"]:nth-of-type(1) div.stLinkButton > a:hover {
+div[data-testid="column"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:hover,
+div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:hover {
     border-color: rgba(255, 255, 255, 0.2) !important;
     color: #f1f5f9 !important;
     background: rgba(255, 255, 255, 0.02) !important;

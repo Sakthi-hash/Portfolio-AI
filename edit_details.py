@@ -238,5 +238,5 @@ INTERNSHIPS = [
     }
 ]
 
-# Creativity level of Echo AI (0.0 to 2.0. Higher means more creative, expressive, and engaging)
-AI_TEMPERATURE = 0.95
+# Creativity level of Echo AI (0.0 to 2.0. Lower values keep answers tightly grounded to the question)
+AI_TEMPERATURE = 0.4

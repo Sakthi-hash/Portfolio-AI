@@ -2,7 +2,7 @@
 # SAKTHI AI - EDIT DETAILS CONFIGURATION FILE
 # ==============================================================================
 # Edit this file to customize the information displayed on your portfolio website
-# and used by Sakthi AI.
+# and used by Echo AI.
 # ==============================================================================
 
 # Google Gemini API Key (Configure locally via environment variables or .streamlit/secrets.toml)
@@ -106,7 +106,7 @@ WHY_HIRE_ME = [
     ("🤝", "Proven leadership & crisis management: Coordinated the first post-pandemic 3-day ECE Industrial Visit from scratch, successfully resolving tough on-road situations"),
 ]
 
-# Recommended questions for visitors to ask Sakthi AI (refocused on hireability)
+# Recommended questions for visitors to ask Echo AI (refocused on hireability)
 SUGGESTED_QUESTIONS = [
     "Why is Sakthikrishna a strong candidate for an Embedded Software Engineer role?",
     "Tell me about his ECE internships, including his diploma work at Brigade LED.",
@@ -239,4 +239,4 @@ INTERNSHIPS = [
 ]
 
 # Creativity level of Echo AI (0.0 to 2.0. Lower values keep answers tightly grounded to the question)
-AI_TEMPERATURE = 0.4
+AI_TEMPERATURE = 0.25

@@ -205,7 +205,7 @@ GITHUB: {GITHUB}
 def ask_ai(question):
     resume_content = read_resume()
     prompt = f"""
-You are Hulk AI, Sakthikrishna's Personal AI Assistant representing him to recruiters.
+You are Echo AI, Sakthikrishna's Personal AI Assistant representing him to recruiters.
 
 RULES:
 1. Answer ONLY about Sakthikrishna.
@@ -250,7 +250,7 @@ def ask_ai_stream(question):
     with st.spinner("Thinking..."):
         resume_content = read_resume()
         prompt = f"""
-You are Hulk AI, Sakthikrishna's Personal AI Assistant representing him to recruiters.
+You are Echo AI, Sakthikrishna's Personal AI Assistant representing him to recruiters.
 
 RULES:
 1. Answer ONLY about Sakthikrishna.
@@ -339,33 +339,33 @@ if "pending_question" not in st.session_state:
 # ==================================================
 if not st.session_state.chat_open:
 
-    # 1. Hulk AI Hero Section (The primary centerpiece)
-    hulk_b64 = get_base64_image("assets/img/hulk_avatar.jpg")
-    hulk_img_html = f'<div class="hulk-hero-image-wrap"><img src="data:image/jpeg;base64,{hulk_b64}" class="hulk-hero-avatar-img" /></div>' if hulk_b64 else ""
+    # 1. Echo AI Hero Section (The primary centerpiece)
+    echo_b64 = get_base64_image("assets/img/echo_avatar.jpg")
+    echo_img_html = f'<div class="echo-hero-image-wrap"><img src="data:image/jpeg;base64,{echo_b64}" class="echo-hero-avatar-img" /></div>' if echo_b64 else ""
 
     st.markdown(f"""
-    <div class="hulk-hero-section">
-        <div class="hulk-hero-content">
-            <div class="hulk-hero-badge">🤖 Interactive Recruiter Assistant</div>
-            <h1 class="hulk-hero-title">Meet <span>Hulk AI</span></h1>
-            <p class="hulk-hero-pitch">
-                Hulk AI is my powerhouse recruiter assistant. It has been custom-fed with my complete professional data:
+    <div class="echo-hero-section">
+        <div class="echo-hero-content">
+            <div class="echo-hero-badge">🤖 Interactive Recruiter Assistant</div>
+            <h1 class="echo-hero-title">Meet <span>Echo AI</span></h1>
+            <p class="echo-hero-pitch">
+                Echo AI is my powerhouse recruiter assistant. It has been custom-fed with my complete professional data:
                 my <strong>4 hands-on internships</strong>, <strong>5 major hardware &amp; firmware engineering projects</strong>,
                 academic transcripts (including my <strong>8.1 Diploma CGPA with Distinction</strong> and <strong>7.18 B.E. CGPA</strong>), 
                 and core ECE/embedded skills.
                 <br><br>
-                It is designed to represent me and answer your questions in real-time. Ask Hulk AI about my technical depth, circuit designs, programming expertise, or culture fit!
+                It is designed to represent me and answer your questions in real-time. Ask Echo AI about my technical depth, circuit designs, programming expertise, or culture fit!
             </p>
         </div>
-        {hulk_img_html}
+        {echo_img_html}
     </div>
     """, unsafe_allow_html=True)
 
-    col_hulk_btn1, col_hulk_btn2 = st.columns(2)
-    with col_hulk_btn1:
-        if st.button("💬 Ask Hulk AI Anything (Get Instant Answers) ➔", key="hulk_hero_chat_btn", use_container_width=True):
+    col_echo_btn1, col_echo_btn2 = st.columns(2)
+    with col_echo_btn1:
+        if st.button("💬 Ask Echo AI Anything (Get Instant Answers) ➔", key="echo_hero_chat_btn", use_container_width=True):
             open_chat()
-    with col_hulk_btn2:
+    with col_echo_btn2:
         st.link_button("📄 Check out the resume ➔", RESUME_PDF_URL, use_container_width=True)
 
     st.markdown("<div style='margin-top: 35px;'></div>", unsafe_allow_html=True)
@@ -644,7 +644,7 @@ if not st.session_state.chat_open:
     st.markdown("""
     <div class="cta-section">
         <h2>Ready to Evaluate My Fit?</h2>
-        <p>Start a conversation with Hulk AI — get a full candidate briefing in under 2 minutes.</p>
+        <p>Start a conversation with Echo AI — get a full candidate briefing in under 2 minutes.</p>
         <div class="cta-checklist">
             <span>✓ Skills &amp; Experience</span>
             <span>✓ Project Impact</span>
@@ -655,7 +655,7 @@ if not st.session_state.chat_open:
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button("✦  Chat with Hulk AI  →", use_container_width=True):
+    if st.button("✦  Chat with Echo AI  →", use_container_width=True):
         open_chat()
 
     st.markdown('<div style="margin-top: 30px;"></div>', unsafe_allow_html=True)
@@ -711,7 +711,7 @@ if not st.session_state.chat_open:
 
     st.markdown(f"""
     <div class="site-footer">
-        Built with Python · Streamlit · Hulk AI · by {NAME}
+        Built with Python · Streamlit · Echo AI · by {NAME}
     </div>
     """, unsafe_allow_html=True)
 
@@ -733,7 +733,7 @@ else:
 
         st.markdown("""
         <div class="sidebar-logo">
-            <span class="sidebar-logo-icon">✊</span> Hulk AI
+            <span class="sidebar-logo-icon">✊</span> Echo AI
         </div>
         """, unsafe_allow_html=True)
         
@@ -823,7 +823,7 @@ else:
                 answer = st.write_stream(ask_ai_stream(last_msg))
             st.session_state.messages.append({"role": "assistant", "content": answer})
 
-        question = st.chat_input(f"Ask Hulk AI about {NAME}'s skills, projects, or experience...")
+        question = st.chat_input(f"Ask Echo AI about {NAME}'s skills, projects, or experience...")
 
         if question:
             st.session_state.messages.append({"role": "user", "content": question})

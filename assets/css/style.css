@@ -649,8 +649,8 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     div[data-testid="stMetric"] { padding: 1rem !important; }
 }
 
-/* ── Hulk AI Top Banner ── */
-.hulk-top-banner {
+/* ── Echo AI Top Banner ── */
+.echo-top-banner {
     display: flex;
     align-items: center;
     gap: 1.5rem;
@@ -660,10 +660,10 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     border-radius: 20px;
     margin-bottom: 0.75rem;
 }
-.hulk-avatar-wrap {
+.echo-avatar-wrap {
     flex-shrink: 0;
 }
-.hulk-avatar-img {
+.echo-avatar-img {
     width: 68px;
     height: 68px;
     border-radius: 50%;
@@ -672,11 +672,11 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
     transition: all 0.3s ease;
 }
-.hulk-avatar-img:hover {
+.echo-avatar-img:hover {
     transform: scale(1.06);
     box-shadow: 0 0 25px rgba(34, 197, 94, 0.7);
 }
-.hulk-avatar-placeholder {
+.echo-avatar-placeholder {
     width: 68px;
     height: 68px;
     border-radius: 50%;
@@ -692,21 +692,21 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
     transition: all 0.3s ease;
 }
-.hulk-avatar-placeholder:hover {
+.echo-avatar-placeholder:hover {
     transform: scale(1.06);
     box-shadow: 0 0 25px rgba(34, 197, 94, 0.6);
 }
-.hulk-text-wrap {
+.echo-text-wrap {
     flex: 1;
 }
-.hulk-arrow {
+.echo-arrow {
     font-family: 'Outfit', sans-serif;
     font-size: 1.1rem;
     color: #22c55e;
     font-weight: 800;
     letter-spacing: -0.01em;
 }
-.hulk-pitch {
+.echo-pitch {
     margin: 4px 0 0 0;
     color: #94a3b8;
     font-size: 0.9rem;
@@ -774,8 +774,8 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
 }
 
 
-/* ── Hulk AI Hero Centerpiece ── */
-.hulk-hero-section {
+/* ── Echo AI Hero Centerpiece ── */
+.echo-hero-section {
     position: relative;
     padding: 3.5rem 3rem;
     border-radius: 24px;
@@ -790,11 +790,11 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     gap: 2.5rem;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(34, 197, 94, 0.1);
 }
-.hulk-hero-content {
+.echo-hero-content {
     flex: 1.6;
     z-index: 2;
 }
-.hulk-hero-badge {
+.echo-hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -809,7 +809,7 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     letter-spacing: 0.05em;
     margin-bottom: 1.25rem;
 }
-.hulk-hero-title {
+.echo-hero-title {
     font-family: 'Outfit', sans-serif;
     font-size: 3rem;
     font-weight: 800;
@@ -817,17 +817,17 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     margin: 0 0 1rem 0;
     line-height: 1.15;
 }
-.hulk-hero-title span {
+.echo-hero-title span {
     color: #22c55e;
     text-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
 }
-.hulk-hero-pitch {
+.echo-hero-pitch {
     font-size: 1.1rem;
     color: #e2e8f0;
     line-height: 1.6;
     margin-bottom: 0;
 }
-.hulk-hero-image-wrap {
+.echo-hero-image-wrap {
     flex: 1;
     display: flex;
     justify-content: center;
@@ -835,22 +835,22 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     position: relative;
     z-index: 2;
 }
-.hulk-hero-avatar-img {
+.echo-hero-avatar-img {
     width: 250px;
     height: 250px;
     object-fit: cover;
     border-radius: 50%;
     border: 4px solid #22c55e;
     box-shadow: 0 0 30px rgba(34, 197, 94, 0.4);
-    animation: hulk-pulse-animation 3s infinite ease-in-out;
+    animation: echo-pulse-animation 3s infinite ease-in-out;
     transition: all 0.4s ease;
 }
-.hulk-hero-avatar-img:hover {
+.echo-hero-avatar-img:hover {
     transform: scale(1.04) rotate(2deg);
     box-shadow: 0 0 45px rgba(34, 197, 94, 0.7);
     border-color: #4ade80;
 }
-@keyframes hulk-pulse-animation {
+@keyframes echo-pulse-animation {
     0% {
         box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
         transform: scale(1);
@@ -865,17 +865,17 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     }
 }
 @media (max-width: 768px) {
-    .hulk-hero-section {
+    .echo-hero-section {
         flex-direction: column-reverse;
         padding: 2.25rem 1.5rem;
         gap: 1.5rem;
         text-align: center;
     }
-    .hulk-hero-avatar-img {
+    .echo-hero-avatar-img {
         width: 180px;
         height: 180px;
     }
-    .hulk-hero-title {
+    .echo-hero-title {
         font-size: 2.2rem;
     }
 }

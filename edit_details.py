@@ -238,5 +238,5 @@ INTERNSHIPS = [
     }
 ]
 
-# Creativity level of Hulk AI (0.0 to 2.0. Higher means more creative, expressive, and engaging)
+# Creativity level of Echo AI (0.0 to 2.0. Higher means more creative, expressive, and engaging)
 AI_TEMPERATURE = 0.95

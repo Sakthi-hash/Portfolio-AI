@@ -221,6 +221,9 @@
     border-radius: 20px;
     padding: 2rem 2.5rem;
     margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
 }
 
@@ -228,18 +231,21 @@
     font-family: 'Outfit', sans-serif;
     font-size: 1.4rem;
     color: #f8fafc;
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 0.75rem 0 !important;
+    text-align: center !important;
+    width: 100%;
     font-weight: 700;
 }
 
-.value-banner p {
+.value-banner p,
+[data-testid="stMarkdownContainer"] .value-banner p {
     color: #94a3b8;
     font-size: 1rem;
     line-height: 1.75;
-    margin: 0;
+    margin: 0 auto !important;
     max-width: 740px;
-    margin-left: auto;
-    margin-right: auto;
+    width: 100%;
+    text-align: center !important;
 }
 
 /* ── Skill chips ── */
@@ -275,7 +281,10 @@
     backdrop-filter: blur(8px);
     border-radius: 20px;
     padding: 2rem;
+    min-height: 290px;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -309,6 +318,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
+    margin-top: auto;
 }
 
 .project-tag {
@@ -394,18 +404,22 @@
     margin: 3rem 0 1rem 0;
 }
 
-.cta-section h2 {
+.cta-section h2,
+[data-testid="stMarkdownContainer"] .cta-section h2 {
     font-family: 'Outfit', sans-serif;
     font-size: 1.85rem;
     font-weight: 800;
     color: #ffffff;
-    margin: 0 0 0.85rem 0;
+    margin: 0 0 0.85rem 0 !important;
+    text-align: center !important;
 }
 
-.cta-section p {
+.cta-section p,
+[data-testid="stMarkdownContainer"] .cta-section p {
     color: #94a3b8;
     font-size: 1.05rem;
-    margin: 0 0 0.5rem 0;
+    margin: 0 auto 0.5rem auto !important;
+    text-align: center !important;
 }
 
 .cta-checklist {
@@ -451,6 +465,10 @@ div.stButton > button:hover {
 div[data-testid="stLinkButton"] > a {
     border-radius: 12px !important;
     font-weight: 600 !important;
+    min-height: 52px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     background: rgba(17, 24, 39, 0.6) !important;
     backdrop-filter: blur(4px) !important;
@@ -890,6 +908,17 @@ div[data-testid="stChatMessage"]:has([data-testid*="Assistant"]) div[data-testid
     .echo-hero-title {
         font-size: 2.2rem;
     }
+    .echo-hero-emblem {
+        width: 140px;
+        height: 140px;
+    }
+    .chat-empty-state {
+        padding: 2.5rem 0.75rem 1.5rem 0.75rem !important;
+    }
+    .chat-empty-title,
+    [data-testid="stMarkdownContainer"] .chat-empty-title {
+        font-size: 1.9rem !important;
+    }
 }
 
 
@@ -997,7 +1026,12 @@ div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:h
 
 /* ── Chat Empty State (Centerpiece) ── */
 .chat-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
+    width: 100%;
     padding: 4.5rem 1rem 2rem 1rem;
 }
 .chat-empty-icon {
@@ -1011,22 +1045,29 @@ div[data-testid="stColumn"]:nth-of-type(1) div[data-testid="stLinkButton"] > a:h
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 1.5rem auto;
+    margin: 0 auto 1.5rem auto !important;
     box-shadow: 0 8px 24px rgba(6, 182, 212, 0.4), 0 0 18px rgba(99, 102, 241, 0.25) !important;
 }
-.chat-empty-title {
+.chat-empty-title,
+[data-testid="stMarkdownContainer"] .chat-empty-title {
     font-family: 'Outfit', sans-serif;
     font-size: 2.5rem;
     font-weight: 800;
     color: #ffffff;
-    margin: 0 0 0.5rem 0;
+    width: 100%;
+    text-align: center !important;
+    margin: 0 0 0.65rem 0 !important;
+    padding: 0 !important;
     letter-spacing: -0.02em;
 }
-.chat-empty-subtitle {
+.chat-empty-subtitle,
+[data-testid="stMarkdownContainer"] .chat-empty-subtitle {
     font-size: 1rem;
-    color: #64748b;
-    margin: 0 auto 2.5rem auto;
-    max-width: 500px;
+    color: #94a3b8 !important;
+    margin: 0 auto 2rem auto !important;
+    max-width: 520px;
+    width: 100%;
+    text-align: center !important;
     line-height: 1.55;
 }
 

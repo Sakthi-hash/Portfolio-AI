@@ -593,7 +593,7 @@ if not st.session_state.chat_open:
         target_col = col_int1 if i % 2 == 0 else col_int2
         with target_col:
             st.markdown(f"""
-            <div style="background: rgba(17, 24, 39, 0.45); padding: 1.25rem; border-radius: 16px 16px 0 0; border: 1px solid rgba(255, 255, 255, 0.06); border-bottom: none; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="background: rgba(17, 24, 39, 0.45); padding: 1.25rem; border-radius: 16px 16px 0 0; border: 1px solid rgba(255, 255, 255, 0.06); border-bottom: none; min-height: 205px; display: flex; flex-direction: column; justify-content: space-between;">
                 <div style="display: flex; gap: 0.85rem; align-items: flex-start;">
                     <span style="font-size: 1.5rem; background: rgba(34, 197, 94, 0.1); padding: 0.5rem; border-radius: 10px; display: inline-block; line-height: 1;">{intern['icon']}</span>
                     <div>
@@ -798,7 +798,7 @@ if not st.session_state.chat_open:
                     key="visitor_role",
                     label_visibility="collapsed"
                 )
-                st.markdown("<p style='margin: -8px 0 0 0; font-size: 0.78rem; color: #64748b;'>Who's checking this out?</p>", unsafe_allow_html=True)
+                st.markdown("<p style='margin: 4px 0 0 0; font-size: 0.78rem; color: #64748b;'>Who's checking this out?</p>", unsafe_allow_html=True)
                 
             with v_col2:
                 is_disabled = (role == "Select Role...")

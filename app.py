@@ -325,6 +325,24 @@ def open_chat(question=None):
     st.rerun()
 
 
+def render_auto_scroll(nonce):
+    """Scroll smoothly to the bottom chat anchor after submitting a question."""
+    js = f"""
+    <script>
+        // nonce: {nonce}
+        setTimeout(function() {{
+            if (window.parent && window.parent.document) {{
+                var anchor = window.parent.document.getElementById("chat-bottom-anchor");
+                if (anchor) {{
+                    anchor.scrollIntoView({{behavior: "smooth", block: "end"}});
+                }}
+            }}
+        }}, 120);
+    </script>
+    """
+    components.html(js, height=0, width=0)
+
+
 
 
 import os
@@ -804,69 +822,66 @@ else:
     with chat_col:
         st.markdown('<div id="chat-anchor"></div>', unsafe_allow_html=True)
 
-        # Scroll down to chat only on mobile if scroll_to_chat is triggered
-        if st.session_state.get("scroll_to_chat", False):
-            js = """
-            <script>
-                setTimeout(function() {
-                    if (window.parent && window.parent.document) {
-                        if (window.parent.innerWidth <= 768) {
-                            var element = window.parent.document.getElementById("chat-anchor");
-                            if (element) {
-                                element.scrollIntoView({behavior: "smooth"});
-                            }
-                        }
-                    }
-                }, 100);
-            </script>
-            """
-            components.html(js, height=0, width=0)
-            st.session_state.scroll_to_chat = False
-
         # Initialize trigger_response flag if not present
         if "trigger_response" not in st.session_state:
             st.session_state.trigger_response = False
 
-        # Render empty state or standard chat list
-        if len(st.session_state.messages) == 0:
-            st.markdown(f"""
-            <div class="chat-empty-state">
-                <div class="chat-empty-icon">{echo_logo_svg(32)}</div>
-                <h1 class="chat-empty-title">What can I help you with?</h1>
-                <p class="chat-empty-subtitle">Powered by Gemini 2.5 — custom-fed with Sakthikrishna's ECE &amp; Embedded records.</p>
-            </div>
-            """, unsafe_allow_html=True)
-            
-        else:
-            for msg in st.session_state.messages:
-                with st.chat_message(msg["role"]):
-                    st.markdown(msg["content"])
+        chat_feed = st.container()
+        with chat_feed:
+            empty_state_slot = st.empty()
+            if len(st.session_state.messages) == 0:
+                empty_state_slot.markdown(f"""
+                <div class="chat-empty-state">
+                    <div class="chat-empty-icon">{echo_logo_svg(32)}</div>
+                    <h1 class="chat-empty-title">What can I help you with?</h1>
+                    <p class="chat-empty-subtitle">Powered by Gemini 2.5 — custom-fed with Sakthikrishna's ECE &amp; Embedded records.</p>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                for msg in st.session_state.messages:
+                    with st.chat_message(msg["role"]):
+                        st.markdown(msg["content"])
 
-        # Handle pending question click triggers
-        if st.session_state.pending_question:
-            q = st.session_state.pending_question
-            st.session_state.pending_question = None
-            st.session_state.messages.append({"role": "user", "content": q})
-            st.session_state.trigger_response = True
-            st.session_state.scroll_to_chat = True
-            st.rerun()
+            # Handle pending question click triggers
+            if st.session_state.pending_question:
+                q = st.session_state.pending_question
+                st.session_state.pending_question = None
+                st.session_state.messages.append({"role": "user", "content": q})
+                st.session_state.trigger_response = True
+                st.session_state.scroll_to_chat = True
+                st.rerun()
 
-        # Execute AI response when trigger flag is set
-        if st.session_state.trigger_response:
-            st.session_state.trigger_response = False
-            last_msg = st.session_state.messages[-1]["content"]
-            history = st.session_state.messages[:-1]
-            with st.chat_message("assistant"):
-                answer = st.write_stream(ask_ai_stream(last_msg, history=history))
-            st.session_state.messages.append({"role": "assistant", "content": answer})
+            # Execute AI response when trigger flag is set
+            if st.session_state.trigger_response:
+                st.session_state.trigger_response = False
+                last_msg = st.session_state.messages[-1]["content"]
+                history = st.session_state.messages[:-1]
+                render_auto_scroll(f"trigger_start_{len(st.session_state.messages)}")
+                with st.chat_message("assistant"):
+                    answer = st.write_stream(ask_ai_stream(last_msg, history=history))
+                st.session_state.messages.append({"role": "assistant", "content": answer})
+                st.session_state.scroll_to_chat = True
 
-        question = st.chat_input(f"Ask Echo AI about {NAME}'s skills, projects, or experience...")
+        st.markdown(
+            '<div class="chat-bottom-spacer"></div><div id="chat-bottom-anchor" style="height: 1px;"></div>',
+            unsafe_allow_html=True
+        )
 
-        if question:
-            history = list(st.session_state.messages)
-            st.session_state.messages.append({"role": "user", "content": question})
+    # Top-level st.chat_input stays pinned at the bottom of the screen while responses scroll behind it
+    question = st.chat_input(f"Ask Echo AI about {NAME}'s skills, projects, or experience...")
+
+    if question:
+        empty_state_slot.empty()
+        history = list(st.session_state.messages)
+        st.session_state.messages.append({"role": "user", "content": question})
+        with chat_feed:
             with st.chat_message("user"):
                 st.markdown(question)
+            render_auto_scroll(f"submit_start_{len(st.session_state.messages)}")
             with st.chat_message("assistant"):
                 answer = st.write_stream(ask_ai_stream(question, history=history))
             st.session_state.messages.append({"role": "assistant", "content": answer})
+        render_auto_scroll(f"submit_done_{len(st.session_state.messages)}")
+    elif st.session_state.get("scroll_to_chat", False):
+        st.session_state.scroll_to_chat = False
+        render_auto_scroll(f"pending_done_{len(st.session_state.messages)}")

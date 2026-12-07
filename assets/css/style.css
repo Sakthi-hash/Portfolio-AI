@@ -1077,4 +1077,35 @@ div[data-testid="stChatMessage"] div[data-testid="stMarkdownContainer"] b {
     font-weight: 700 !important; /* Extra bold */
 }
 
+/* Fixed bottom chat input overlay so responses scroll behind it while typing */
+[data-testid="stBottom"] {
+    background: linear-gradient(to top, #030712 68%, rgba(3, 7, 18, 0.88) 88%, transparent 100%) !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1rem !important;
+    z-index: 999 !important;
+}
+[data-testid="stBottom"] > div {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+}
+.chat-bottom-spacer {
+    height: 120px;
+}
+
+@media (min-width: 769px) {
+    [data-testid="stBottom"] > div {
+        padding-left: calc(23.8% + 1.5rem) !important;
+        padding-right: 1rem !important;
+    }
+    /* Keep left sidebar anchored while reading/scrolling chat responses */
+    div[data-testid="stHorizontalBlock"]:has(.sidebar-logo) > div:first-child {
+        position: sticky !important;
+        top: 1.25rem !important;
+        align-self: flex-start !important;
+        max-height: calc(100vh - 2.5rem) !important;
+        overflow-y: auto !important;
+    }
+}
+
+
 

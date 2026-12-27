@@ -11,31 +11,18 @@ st.set_page_config(
     layout="wide",
 )
 
-# Helper function to load CSS (defined early so loading screen can use it)
+@st.cache_data
+def _read_css_text():
+    with open("assets/css/style.css", "r", encoding="utf-8") as f:
+        return f.read()
+
+
+# Load CSS once per session (cached from disk)
 def load_css():
     st.markdown('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">', unsafe_allow_html=True)
-    with open("assets/css/style.css", "r", encoding="utf-8") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{_read_css_text()}</style>", unsafe_allow_html=True)
 
 load_css()
-
-# Waking up loading screen on first run of a session
-if "initialized" not in st.session_state:
-    loading_placeholder = st.empty()
-    with loading_placeholder.container():
-        st.markdown(
-            """
-            <div style="text-align: center; margin-top: 150px; margin-bottom: 20px;">
-                <h2 style="color: #22d3ee; font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 700; text-shadow: 0 0 15px rgba(34, 211, 238, 0.3);">✦ Waking up the app</h2>
-                <p style="color: #94a3b8; font-size: 1.1rem; margin-top: 10px;">Initializing AI Assistant & Portfolio. Please wait a few seconds...</p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-        with st.spinner(""):
-            time.sleep(2.5)
-    loading_placeholder.empty()
-    st.session_state.initialized = True
 
 # Lightweight self-ping/keep-alive mechanism targeting /_stcore/health to minimize bandwidth
 if not getattr(st, "_keep_alive_thread_started", False):
@@ -59,10 +46,7 @@ if not getattr(st, "_keep_alive_thread_started", False):
         thread = threading.Thread(target=ping_loop, daemon=True)
         thread.start()
 
-import google.generativeai as genai
-import importlib
 import edit_details
-importlib.reload(edit_details)
 from edit_details import *
 
 # Function to read raw resume context
@@ -87,13 +71,42 @@ def sanitize_url(url, is_email=False):
         return f"https://{url}"
     return url
 
-# Function to get base64 encoded image
-def get_base64_image(image_path):
-    try:
-        with open(image_path, "rb") as image_file:
-            return base64.b64encode(image_file.read()).decode("utf-8")
-    except Exception as e:
+# Function to get cached, web-optimized data URI for local images
+@st.cache_data
+def get_image_data_uri(image_path, max_width=900):
+    if not os.path.exists(image_path):
         return ""
+    try:
+        from io import BytesIO
+        from PIL import Image, ImageOps
+
+        with Image.open(image_path) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode in ("RGBA", "LA", "P"):
+                bg = Image.new("RGB", img.size, (15, 23, 42))
+                if img.mode == "P":
+                    img = img.convert("RGBA")
+                bg.paste(img, mask=img.split()[-1] if img.mode in ("RGBA", "LA") else None)
+                img = bg
+            elif img.mode != "RGB":
+                img = img.convert("RGB")
+
+            if img.width > max_width:
+                ratio = max_width / float(img.width)
+                img = img.resize((max_width, int(img.height * ratio)), Image.Resampling.LANCZOS)
+
+            buf = BytesIO()
+            img.save(buf, format="JPEG", quality=82, optimize=True)
+            b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+            return f"data:image/jpeg;base64,{b64}"
+    except Exception:
+        try:
+            with open(image_path, "rb") as image_file:
+                b64 = base64.b64encode(image_file.read()).decode("utf-8")
+                ext = "png" if image_path.lower().endswith(".png") else "jpeg"
+                return f"data:image/{ext};base64,{b64}"
+        except Exception:
+            return ""
 
 
 # Helper to write visit logs locally in case of failure or local testing
@@ -312,7 +325,7 @@ QUESTION:
 def ask_ai(question, history=None):
     prompt = build_ai_prompt(question, history=history)
     try:
-        response = model.generate_content(
+        response = get_gemini_model().generate_content(
             prompt,
             generation_config={
                 "temperature": AI_TEMPERATURE,
@@ -340,7 +353,7 @@ def ask_ai_stream(question, history=None):
     # Wrap initial API call and first chunk retrieval in a spinner for "Thinking..." feedback
     with st.spinner("Thinking..."):
         try:
-            response = model.generate_content(
+            response = get_gemini_model().generate_content(
                 prompt,
                 generation_config={
                     "temperature": AI_TEMPERATURE,
@@ -411,11 +424,13 @@ def render_auto_scroll(nonce):
 
 
 
-# Load API key dynamically from environment variables (Docker/Cloud), Streamlit secrets, or edit_details
-API_KEY = get_secret("GEMINI_API_KEY", getattr(edit_details, "API_KEY", ""))
-
-genai.configure(api_key=API_KEY)
-model = genai.GenerativeModel("gemini-3.5-flash-lite")
+# Lazy-load and cache Gemini model so landing page opens without waiting for SDK initialization
+@st.cache_resource
+def get_gemini_model():
+    import google.generativeai as genai
+    api_key = get_secret("GEMINI_API_KEY", getattr(edit_details, "API_KEY", ""))
+    genai.configure(api_key=api_key)
+    return genai.GenerativeModel("gemini-3.5-flash-lite")
 
 RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=sharing"
 
@@ -453,10 +468,10 @@ if "pending_question" not in st.session_state:
 if not st.session_state.chat_open:
 
     # 1. Echo AI Hero Section (The primary centerpiece)
-    echo_b64 = get_base64_image("assets/img/echo_avatar.jpg")
+    echo_uri = get_image_data_uri("assets/img/echo_avatar.jpg", max_width=500)
     echo_img_html = (
-        f'<div class="echo-hero-image-wrap"><img src="data:image/jpeg;base64,{echo_b64}" class="echo-hero-avatar-img" /></div>'
-        if echo_b64
+        f'<div class="echo-hero-image-wrap"><img src="{echo_uri}" class="echo-hero-avatar-img" /></div>'
+        if echo_uri
         else f'<div class="echo-hero-image-wrap"><div class="echo-hero-emblem">{echo_logo_svg(72)}</div></div>'
     )
 
@@ -488,8 +503,8 @@ if not st.session_state.chat_open:
     st.markdown("<div style='margin-top: 35px;'></div>", unsafe_allow_html=True)
 
     # 2. Developer Profile Hero Section (Intro of Sakthikrishna)
-    profile_base64 = get_base64_image("assets/img/profile.jpg")
-    profile_img_html = f'<div class="hero-image-wrap"><img src="data:image/jpeg;base64,{profile_base64}" class="hero-profile-img" /></div>' if profile_base64 else ""
+    profile_uri = get_image_data_uri("assets/img/profile.jpg", max_width=600)
+    profile_img_html = f'<div class="hero-image-wrap"><img src="{profile_uri}" class="hero-profile-img" /></div>' if profile_uri else ""
 
     st.markdown(f"""
     <div class="hero-section" style="background: linear-gradient(135deg, rgba(17, 24, 39, 0.45) 0%, rgba(15, 23, 42, 0.25) 100%);">
@@ -573,22 +588,22 @@ if not st.session_state.chat_open:
                 if "Resilient Street-Level" in project["name"]:
                     st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
                     with st.expander("🖼️ View System Prototype"):
-                        fault_iso_b64 = get_base64_image("assets/img/fault_isolation/fault_isolation.png")
-                        if fault_iso_b64:
-                            st.markdown(f'<img src="data:image/png;base64,{fault_iso_b64}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
+                        fault_iso_uri = get_image_data_uri("assets/img/fault_isolation/fault_isolation.png")
+                        if fault_iso_uri:
+                            st.markdown(f'<img src="{fault_iso_uri}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
                             st.caption("Resilient Smart Distribution & Fault Isolation System hardware prototype.")
 
                 # If this is the Precision Irrigation project, add the image button/expander inside this column!
                 if "Precision Irrigation" in project["name"]:
                     st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
                     with st.expander("🖼️ View On-Site Gallery"):
-                        meeting_b64 = get_base64_image("assets/img/precision_irrigation/meeting.jpg")
-                        field_visit_b64 = get_base64_image("assets/img/precision_irrigation/field_visit.jpg")
-                        if meeting_b64:
-                            st.markdown(f'<img src="data:image/jpeg;base64,{meeting_b64}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
+                        meeting_uri = get_image_data_uri("assets/img/precision_irrigation/meeting.jpg")
+                        field_visit_uri = get_image_data_uri("assets/img/precision_irrigation/field_visit.jpg")
+                        if meeting_uri:
+                            st.markdown(f'<img src="{meeting_uri}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
                             st.caption("Farmer beneficiary allotment.")
-                        if field_visit_b64:
-                            st.markdown(f'<img src="data:image/jpeg;base64,{field_visit_b64}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
+                        if field_visit_uri:
+                            st.markdown(f'<img src="{field_visit_uri}" style="width:100%; border-radius:8px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
                             st.caption("Field survey & pipeline mapping.")
 
     st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
@@ -622,9 +637,9 @@ if not st.session_state.chat_open:
             if "image" in intern:
                 with st.expander("📷 View On-Site Proof & Internship Photo"):
                     img_path = f"assets/img/internships/{intern['image']}"
-                    img_b64 = get_base64_image(img_path)
-                    if img_b64:
-                        st.markdown(f'<img src="data:image/jpeg;base64,{img_b64}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 0.5rem;" />', unsafe_allow_html=True)
+                    img_uri = get_image_data_uri(img_path)
+                    if img_uri:
+                        st.markdown(f'<img src="{img_uri}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 0.5rem;" />', unsafe_allow_html=True)
                         st.caption(f"On-site verification photo at {intern['company']}.")
             else:
                 st.markdown('<div style="border-top: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 1.25rem;"></div>', unsafe_allow_html=True)
@@ -669,9 +684,9 @@ if not st.session_state.chat_open:
         - 🤝 **Welfare & Safety:** Personally coordinated safety protocols, welfare briefings, and tour guidance for the entire student group.
         """, unsafe_allow_html=True)
     with col_ld_img:
-        iv_img_b64 = get_base64_image("assets/img/presentations/long_iv.png")
-        if iv_img_b64:
-            st.markdown(f'<img src="data:image/png;base64,{iv_img_b64}" style="width:100%; border-radius:16px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 20px rgba(0,0,0,0.25);" />', unsafe_allow_html=True)
+        iv_img_uri = get_image_data_uri("assets/img/presentations/long_iv.png")
+        if iv_img_uri:
+            st.markdown(f'<img src="{iv_img_uri}" style="width:100%; border-radius:16px; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 20px rgba(0,0,0,0.25);" />', unsafe_allow_html=True)
             st.caption("Coordinating ECE students during the 3-Day post-pandemic Long Industrial Visit.")
 
     st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
@@ -699,13 +714,13 @@ if not st.session_state.chat_open:
                 """, unsafe_allow_html=True)
         with col_imgs_ug:
             st.markdown("### Presentation Gallery")
-            ug_img1 = get_base64_image("assets/img/presentations/ug_presentation_1.png")
-            ug_img2 = get_base64_image("assets/img/presentations/diploma_presentation_1.jpg")
+            ug_img1 = get_image_data_uri("assets/img/presentations/ug_presentation_1.png")
+            ug_img2 = get_image_data_uri("assets/img/presentations/diploma_presentation_1.jpg")
             if ug_img1:
-                st.markdown(f'<img src="data:image/png;base64,{ug_img1}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.75rem;" />', unsafe_allow_html=True)
+                st.markdown(f'<img src="{ug_img1}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.75rem;" />', unsafe_allow_html=True)
                 st.caption("Presenting the Autonomous Vehicle Task Management Simulator & Smart Traffic Control System.")
             if ug_img2:
-                st.markdown(f'<img src="data:image/jpeg;base64,{ug_img2}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
+                st.markdown(f'<img src="{ug_img2}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
                 st.caption("Group project presentation and technical seminar.")
 
     with tab_dip:
@@ -722,13 +737,13 @@ if not st.session_state.chat_open:
                 """, unsafe_allow_html=True)
         with col_imgs_dip:
             st.markdown("### Presentation Gallery")
-            dip_img1 = get_base64_image("assets/img/presentations/ug_presentation_2.png")
-            dip_img2 = get_base64_image("assets/img/presentations/diploma_presentation_2.jpg")
+            dip_img1 = get_image_data_uri("assets/img/presentations/ug_presentation_2.png")
+            dip_img2 = get_image_data_uri("assets/img/presentations/diploma_presentation_2.jpg")
             if dip_img1:
-                st.markdown(f'<img src="data:image/png;base64,{dip_img1}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.75rem;" />', unsafe_allow_html=True)
+                st.markdown(f'<img src="{dip_img1}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.75rem;" />', unsafe_allow_html=True)
                 st.caption("Demonstrating ECE hardware prototypes to review committee.")
             if dip_img2:
-                st.markdown(f'<img src="data:image/jpeg;base64,{dip_img2}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
+                st.markdown(f'<img src="{dip_img2}" style="width:100%; border-radius:12px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom:0.5rem;" />', unsafe_allow_html=True)
                 st.caption("Demonstrating the thermistor-based temperature fan cooling project circuit in the lab.")
 
     st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)

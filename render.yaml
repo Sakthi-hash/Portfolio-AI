@@ -9,5 +9,3 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
-      - key: GOOGLE_CREDENTIALS
-        sync: false

@@ -1,46 +1,62 @@
----
-title: Sakthikrishna G | Echo AI Portfolio
-emoji: ⚡
-colorFrom: cyan
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
----
+# ECE & Embedded Systems AI Portfolio — Echo AI ⚡
 
-# ECE & Embedded Systems AI Portfolio ⚡
+An interactive AI-powered portfolio built with **Python**, **Streamlit**, and **Google Gemini 3.5 Flash Lite**, showcasing Sakthikrishna G's Electronics & Communication Engineering (ECE) background, embedded hardware projects, industry internships, and student leadership milestones.
 
-A premium, interactive AI-powered web portfolio showcasing ECE credentials, academic projects, hands-on internships, and student leadership milestones. Powered by **Google Gemini 3.5** and built using **Python & Streamlit**.
+- **Live Portfolio:** https://sakthikrishna-echo-ai.publicvm.com
+- **Render Mirror:** https://portfolio-ai-us1k.onrender.com
 
-## Features 🚀
-- **Echo AI Assistant:** An on-page, custom-trained AI assistant representing the candidate to recruiters. Echo AI can answer questions about skills, C programming, microcontroller debugging, and internship projects.
-- **Hands-On Internships:** Detailed records of 4 ECE industry internships (Coimbatore Airport, Vasantha Advanced Systems, Brigade LED) with expandable on-site photos and verification proofs.
-- **Featured Projects Grid:** 5 ECE and ML projects (Autonomous Fault Isolation grid, Solar-Powered Precision Irrigation capstone, ML Crop Yield Predictor, Ultrasonic Radar, and Li-Fi Audio transmitter) in a clean columns grid.
-- **Academic Presentations Tabbed View:** Showcases presentations, PPT seminars (M-ary PAM, optical fiber, SDN), and research comparisons, divided between Undergraduate and Diploma achievements.
-- **Student Leadership Spotlight:** Highlight of the 3-day post-pandemic Long Industrial Visit coordination with crisis-management and on-site group photos.
+## Key Features
+- **Echo AI Recruiter Assistant:** Streaming RAG assistant (`ask_ai_stream`) grounded strictly on [resume.txt](resume.txt) and [edit_details.py](edit_details.py), with multi-turn context, pinned chat input, and automatic scroll-on-submit.
+- **Featured Engineering Projects:** 5 ECE, Embedded, IoT, and ML projects (including Autonomous Fault Isolation Grid, UBA-funded Solar Precision Irrigation System, Ultrasonic Radar, Li-Fi Communication Model, and Smart Crop Yield Predictor) with prototype & site galleries.
+- **Hands-On Internships:** 4 ECE industry internships (Coimbatore International Airport, Vasantha Advanced Systems, Brigade LED 2025, and Brigade LED Diploma 2023) with on-site proof galleries.
+- **Academic Deliverables & Leadership:** Tabbed Undergraduate (B.E.) and Diploma (Polytechnic) deliverables plus the 3-Day Post-Pandemic Long Industrial Visit Coordinator spotlight.
+- **Performance & Deployment Ready:** In-memory Pillow image caching/compression, cached CSS/resume reads, lazy-loaded Gemini client, and Docker + Render Blueprint support ([Dockerfile](Dockerfile), [render.yaml](render.yaml)).
 
-## Tech Stack 🛠️
-- **Frontend/Backend:** Python & Streamlit
-- **AI Brain:** Google Gemini 3.5 API (`google-generativeai`)
-- **Styling:** Custom CSS (Glassmorphic dark design)
-- **Deployment:** Streamlit Community Cloud
+## Tech Stack
+- **Frontend & Server:** Python 3.11, Streamlit
+- **AI Engine:** Google Gemini 3.5 Flash Lite (`google-generativeai`)
+- **Image Optimization:** Pillow
+- **Container & Hosting:** Docker, Render
 
-## Local Setup 💻
-1. Clone this repository:
+## Project Structure
+```text
+├── app.py                     # Main Streamlit landing page & Echo AI chat interface
+├── edit_details.py            # Structured portfolio data & AI temperature settings
+├── resume.txt                 # Detailed resume knowledge base for Echo AI RAG
+├── assets/
+│   ├── css/style.css          # Custom dark glassmorphic styling & chat layout
+│   └── img/                   # Profile, project, internship, and presentation photos
+├── Dockerfile                 # Production non-root Docker image (binds $PORT / 7860)
+├── render.yaml                # Render Blueprint configuration
+└── requirements.txt           # Python dependencies
+```
+
+## Local Setup
+1. Clone the repository:
    ```bash
    git clone https://github.com/Sakthi-hash/Portfolio-AI.git
    cd Portfolio-AI
    ```
-2. Set up virtual environment and install packages:
+2. Create a virtual environment and install dependencies:
    ```bash
    python -m venv venv
    .\venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. Run the Streamlit app:
+3. Set your Gemini API key (either via `.streamlit/secrets.toml` or environment variable):
+   ```bash
+   set GEMINI_API_KEY=your_api_key_here
+   ```
+4. Launch the app:
    ```bash
    streamlit run app.py
    ```
 
+## Docker Run
+```bash
+docker build -t echo-ai-portfolio .
+docker run -p 7860:7860 -e GEMINI_API_KEY="your_api_key_here" echo-ai-portfolio
+```
+
 ---
-*Created by Sakthikrishna G.*
+*Built by Sakthikrishna G.*

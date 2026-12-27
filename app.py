@@ -109,18 +109,6 @@ def get_image_data_uri(image_path, max_width=900):
             return ""
 
 
-# Helper to write visit logs locally in case of failure or local testing
-def backup_log_visit_locally(role):
-    try:
-        from datetime import datetime
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        log_line = f"{timestamp},{role}\n"
-        with open("visits_backup.csv", "a", encoding="utf-8") as f:
-            f.write(log_line)
-    except Exception:
-        pass
-
-
 def get_secret(key, default=""):
     """Read a secret from environment variables first, falling back safely to st.secrets."""
     env_val = os.getenv(key)
@@ -132,80 +120,6 @@ def get_secret(key, default=""):
     except Exception:
         pass
     return default
-
-
-# Helper to authenticate with Google Sheets using Service Account from env vars, st.secrets, or credentials.json
-def get_gspread_client():
-    import gspread
-    import json
-
-    # 1. Try loading from st.secrets["gcp_service_account"] safely
-    gcp_sa = get_secret("gcp_service_account", None)
-    if gcp_sa:
-        try:
-            creds_dict = dict(gcp_sa)
-            if "private_key" in creds_dict:
-                creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
-            return gspread.service_account_from_dict(creds_dict)
-        except Exception:
-            pass
-
-    # 2. Try loading from env var or st.secrets["GOOGLE_CREDENTIALS"]
-    creds_data = get_secret("GOOGLE_CREDENTIALS", None)
-    if creds_data:
-        try:
-            if isinstance(creds_data, str):
-                creds_dict = json.loads(creds_data)
-            else:
-                creds_dict = dict(creds_data)
-            if "private_key" in creds_dict:
-                creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
-            return gspread.service_account_from_dict(creds_dict)
-        except Exception:
-            pass
-
-    # 3. Fall back to local credentials.json file
-    local_creds_path = "credentials.json"
-    if os.path.exists(local_creds_path):
-        try:
-            return gspread.service_account(filename=local_creds_path)
-        except Exception:
-            pass
-
-    return None
-
-
-# Main function to log visit to Google Sheets with local backup fallback
-def log_visit_to_sheets(role):
-    try:
-        from datetime import datetime
-        import gspread
-        
-        gc = get_gspread_client()
-        if not gc:
-            backup_log_visit_locally(role)
-            return False
-            
-        sheet_name = "Portfolio Visits"
-        try:
-            sh = gc.open(sheet_name)
-        except gspread.exceptions.SpreadsheetNotFound:
-            # Create a new spreadsheet if not found
-            sh = gc.create(sheet_name)
-            ws = sh.get_worksheet(0)
-            ws.append_row(["Timestamp", "Role"])
-            
-        worksheet = sh.get_worksheet(0)
-        # Verify if worksheet is empty and needs headers
-        if len(worksheet.get_all_values()) == 0:
-            worksheet.append_row(["Timestamp", "Role"])
-            
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        worksheet.append_row([timestamp, role])
-        return True
-    except Exception:
-        backup_log_visit_locally(role)
-        return False
 
 
 _HTML_BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
@@ -791,57 +705,6 @@ if not st.session_state.chat_open:
 
     if st.button("✦  Chat with Echo AI  →", use_container_width=True):
         open_chat()
-
-    st.markdown('<div style="margin-top: 30px;"></div>', unsafe_allow_html=True)
-
-    # Show visitor check-in form near the bottom of the landing page (only if not already submitted/dismissed)
-    if "visitor_id_dismissed" not in st.session_state:
-        st.session_state.visitor_id_dismissed = False
-    if "visitor_id_submitted" not in st.session_state:
-        st.session_state.visitor_id_submitted = False
-
-    if not st.session_state.visitor_id_dismissed and not st.session_state.visitor_id_submitted:
-        st.markdown("""
-            <style>
-            .visitor-prompt-container {
-                background: rgba(17, 24, 39, 0.55);
-                border: 1px dashed rgba(34, 211, 238, 0.25);
-                border-radius: 12px;
-                padding: 14px 18px;
-                margin-bottom: 20px;
-            }
-            </style>
-        """, unsafe_allow_html=True)
-        
-        with st.container():
-            st.markdown('<div class="visitor-prompt-container">', unsafe_allow_html=True)
-            # Sleek horizontal columns
-            v_col1, v_col2, v_col3 = st.columns([1.8, 0.8, 0.4])
-            
-            with v_col1:
-                role = st.selectbox(
-                    "Who's checking this out?",
-                    ["Select Role...", "Recruiter", "HR", "Friend/Family", "Fellow Student", "Other"],
-                    key="visitor_role",
-                    label_visibility="collapsed"
-                )
-                st.markdown("<p style='margin: 4px 0 0 0; font-size: 0.78rem; color: #64748b;'>Who's checking this out?</p>", unsafe_allow_html=True)
-                
-            with v_col2:
-                is_disabled = (role == "Select Role...")
-                if st.button("Submit ➔", key="btn_visitor_submit", use_container_width=True, disabled=is_disabled):
-                    log_visit_to_sheets(role)
-                    st.session_state.visitor_id_submitted = True
-                    st.success("Thanks for sharing!")
-                    time.sleep(1)
-                    st.rerun()
-                    
-            with v_col3:
-                if st.button("Skip", key="btn_visitor_skip", use_container_width=True):
-                    st.session_state.visitor_id_dismissed = True
-                    st.rerun()
-                    
-            st.markdown('</div>', unsafe_allow_html=True)
 
     st.markdown(f"""
     <div class="site-footer">

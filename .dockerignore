@@ -10,5 +10,4 @@ __pycache__/
 .gemini/
 .user_uploaded/
 credentials.json
-visits_backup.csv
 wake_streamlit.py

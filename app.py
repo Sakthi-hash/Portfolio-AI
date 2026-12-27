@@ -1,6 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import base64
+import os
 import re
 import time
 
@@ -108,26 +109,39 @@ def backup_log_visit_locally(role):
         pass
 
 
-# Helper to authenticate with Google Sheets using Service Account from st.secrets or local credentials.json
+def get_secret(key, default=""):
+    """Read a secret from environment variables first, falling back safely to st.secrets."""
+    env_val = os.getenv(key)
+    if env_val:
+        return env_val
+    try:
+        if key in st.secrets:
+            return st.secrets[key]
+    except Exception:
+        pass
+    return default
+
+
+# Helper to authenticate with Google Sheets using Service Account from env vars, st.secrets, or credentials.json
 def get_gspread_client():
     import gspread
     import json
-    import os
-    
-    # 1. Try loading from st.secrets["gcp_service_account"]
-    if "gcp_service_account" in st.secrets:
+
+    # 1. Try loading from st.secrets["gcp_service_account"] safely
+    gcp_sa = get_secret("gcp_service_account", None)
+    if gcp_sa:
         try:
-            creds_dict = dict(st.secrets["gcp_service_account"])
+            creds_dict = dict(gcp_sa)
             if "private_key" in creds_dict:
                 creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
             return gspread.service_account_from_dict(creds_dict)
         except Exception:
             pass
 
-    # 2. Try loading from st.secrets["GOOGLE_CREDENTIALS"] (alternative key / JSON string)
-    if "GOOGLE_CREDENTIALS" in st.secrets:
+    # 2. Try loading from env var or st.secrets["GOOGLE_CREDENTIALS"]
+    creds_data = get_secret("GOOGLE_CREDENTIALS", None)
+    if creds_data:
         try:
-            creds_data = st.secrets["GOOGLE_CREDENTIALS"]
             if isinstance(creds_data, str):
                 creds_dict = json.loads(creds_data)
             else:
@@ -145,7 +159,7 @@ def get_gspread_client():
             return gspread.service_account(filename=local_creds_path)
         except Exception:
             pass
-            
+
     return None
 
 
@@ -398,9 +412,8 @@ def render_auto_scroll(nonce):
 
 
 
-import os
-# Load API key dynamically from Streamlit secrets (deployment) or environment variables (local)
-API_KEY = st.secrets.get("GEMINI_API_KEY", os.getenv("GEMINI_API_KEY", getattr(edit_details, "API_KEY", "")))
+# Load API key dynamically from environment variables (Docker/Cloud), Streamlit secrets, or edit_details
+API_KEY = get_secret("GEMINI_API_KEY", getattr(edit_details, "API_KEY", ""))
 
 genai.configure(api_key=API_KEY)
 model = genai.GenerativeModel("gemini-2.5-flash")

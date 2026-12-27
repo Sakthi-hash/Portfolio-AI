@@ -1,3 +1,13 @@
+---
+title: Sakthikrishna G | Echo AI Portfolio
+emoji: ⚡
+colorFrom: cyan
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # ECE & Embedded Systems AI Portfolio ⚡
 
 A premium, interactive AI-powered web portfolio showcasing ECE credentials, academic projects, hands-on internships, and student leadership milestones. Powered by **Google Gemini 2.5** and built using **Python & Streamlit**.

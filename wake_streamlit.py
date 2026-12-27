@@ -24,11 +24,12 @@ async def main():
             else:
                 print("App is already active and running.")
                 
-            # Stay on the page for 5 seconds to ensure WebSocket connection registers
-            await page.wait_for_timeout(5000)
-            
+            # Stay on the page and wait for Streamlit content hydration
+            await page.wait_for_timeout(10000)
+
         except Exception as e:
             print(f"An error occurred during visit: {e}")
+            raise
         finally:
             await browser.close()
             print("Session closed.")

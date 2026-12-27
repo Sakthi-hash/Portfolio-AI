@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: Portfolio-AI
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CREDENTIALS
+        sync: false

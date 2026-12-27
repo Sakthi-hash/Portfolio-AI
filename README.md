@@ -10,7 +10,7 @@ pinned: false
 
 # ECE & Embedded Systems AI Portfolio ⚡
 
-A premium, interactive AI-powered web portfolio showcasing ECE credentials, academic projects, hands-on internships, and student leadership milestones. Powered by **Google Gemini 2.5** and built using **Python & Streamlit**.
+A premium, interactive AI-powered web portfolio showcasing ECE credentials, academic projects, hands-on internships, and student leadership milestones. Powered by **Google Gemini 3.5** and built using **Python & Streamlit**.
 
 ## Features 🚀
 - **Echo AI Assistant:** An on-page, custom-trained AI assistant representing the candidate to recruiters. Echo AI can answer questions about skills, C programming, microcontroller debugging, and internship projects.
@@ -21,7 +21,7 @@ A premium, interactive AI-powered web portfolio showcasing ECE credentials, acad
 
 ## Tech Stack 🛠️
 - **Frontend/Backend:** Python & Streamlit
-- **AI Brain:** Google Gemini 2.5 API (`google-generativeai`)
+- **AI Brain:** Google Gemini 3.5 API (`google-generativeai`)
 - **Styling:** Custom CSS (Glassmorphic dark design)
 - **Deployment:** Streamlit Community Cloud
 

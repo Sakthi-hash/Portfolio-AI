@@ -416,7 +416,7 @@ def render_auto_scroll(nonce):
 API_KEY = get_secret("GEMINI_API_KEY", getattr(edit_details, "API_KEY", ""))
 
 genai.configure(api_key=API_KEY)
-model = genai.GenerativeModel("gemini-2.5-flash")
+model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
 RESUME_PDF_URL = "https://drive.google.com/file/d/19YDlC5hjsyXx_echOyY4R20YTqYj1bxb/view?usp=sharing"
 
@@ -900,7 +900,7 @@ else:
                 <div class="chat-empty-state">
                     <div class="chat-empty-icon">{echo_logo_svg(32)}</div>
                     <h1 class="chat-empty-title">What can I help you with?</h1>
-                    <p class="chat-empty-subtitle">Powered by Gemini 2.5 — custom-fed with Sakthikrishna's ECE &amp; Embedded records.</p>
+                    <p class="chat-empty-subtitle">Powered by Gemini 3.5 — custom-fed with Sakthikrishna's ECE &amp; Embedded records.</p>
                 </div>
                 """, unsafe_allow_html=True)
             else:

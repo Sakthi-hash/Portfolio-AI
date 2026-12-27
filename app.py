@@ -37,25 +37,24 @@ if "initialized" not in st.session_state:
     loading_placeholder.empty()
     st.session_state.initialized = True
 
-# Lightweight self-ping/keep-alive mechanism
+# Lightweight self-ping/keep-alive mechanism targeting /_stcore/health to minimize bandwidth
 if not getattr(st, "_keep_alive_thread_started", False):
+    render_url = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
     host = st.context.headers.get("host")
-    if host:
+    if render_url or (host and "localhost" not in host and "127.0.0.1" not in host):
         st._keep_alive_thread_started = True
-        protocol = "https" if "localhost" not in host else "http"
-        self_url = f"{protocol}://{host}"
-        
+        health_url = f"{render_url or f'https://{host}'}/_stcore/health"
+
         def ping_loop():
-            # Wait a bit for the server to be fully running before starting pings
             time.sleep(10)
             while True:
                 try:
                     import requests
-                    requests.get(self_url, timeout=15)
+                    requests.get(health_url, timeout=15)
                 except Exception:
                     pass
                 time.sleep(300)
-                
+
         import threading
         thread = threading.Thread(target=ping_loop, daemon=True)
         thread.start()

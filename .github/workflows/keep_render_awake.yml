@@ -1,0 +1,14 @@
+name: Keep Render App Awake
+
+on:
+  schedule:
+    # Best-effort GitHub ping every 10 minutes (pair with UptimeRobot/cron-job.org for guaranteed <15m intervals)
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping_render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render health endpoint
+        run: curl -fsS --max-time 30 https://portfolio-ai-us1k.onrender.com/_stcore/health
